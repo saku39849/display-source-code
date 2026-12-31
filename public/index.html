@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViewSource — ソースコード＆SEOアナライザー</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #c81e1e;
+      --accent-2: #0f766e;
+      --ok: #059669;
+      --warn: #d97706;
+      --code-bg: #0b1020;
+      --code-fg: #e2e8f0;
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #1b2640;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #243049;
+      --accent: #f87171;
+      --accent-2: #2dd4bf;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --code-bg: #070b14;
+      --code-fg: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center; color: #fff; font-weight: 900;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+    }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    button, input { font: inherit; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 999px; cursor: pointer; font-weight: 600;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent-2); color: #fff; border-color: transparent; }
+    .hero { padding: 48px 0 28px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    h1 {
+      margin: 18px auto 12px; max-width: 18ch;
+      font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.16; letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--accent); }
+    .lead { max-width: 64ch; margin: 0 auto 24px; color: var(--muted); }
+    .form-box {
+      display: flex; gap: 10px; max-width: 720px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px; border-radius: 16px;
+    }
+    .form-box input {
+      flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+      padding: 10px 12px; outline: none;
+    }
+    @media (max-width: 640px) { .form-box { flex-direction: column; } }
+    .status-bar {
+      max-width: 720px; margin: 12px auto 0; font-size: 0.9rem; color: var(--muted);
+      min-height: 1.4em;
+    }
+    .status-bar.error { color: var(--accent); font-weight: 600; }
+    .panel {
+      margin: 24px 0 64px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tab {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 14px 18px; cursor: pointer; font-weight: 700; white-space: nowrap;
+    }
+    .tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-2); }
+    .tab-body { padding: 18px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 12px; padding: 14px; word-break: break-word;
+    }
+    .card small { color: var(--muted); display: block; margin-bottom: 4px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+    .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+    pre {
+      margin: 0; padding: 16px; border-radius: 12px;
+      background: var(--code-bg); color: var(--code-fg);
+      overflow: auto; max-height: 520px; font-size: 0.82rem; line-height: 1.5;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border);
+      vertical-align: top; word-break: break-word;
+    }
+    th { color: var(--muted); width: 220px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="logo">&lt;/&gt;</span><span>ViewSource</span></div>
+      <div class="controls">
+        <button class="btn" id="langBtn" type="button">JA</button>
+        <button class="btn" id="themeBtn" type="button" aria-label="テーマ切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill"><span class="dot"></span><span id="pillText">無料オンラインツール・インストール不要</span></div>
+      <h1 id="heroTitle">ソースコードを<span>表示</span>して任意のウェブサイトを分析</h1>
+      <p class="lead" id="heroLead">
+        HTMLソースを即座に取得し、メタタグ・OGP・構造化データ・セキュリティヘッダー・使用技術をブラウザ上で分析します。
+      </p>
+      <form class="form-box" id="analyzeForm">
+        <input id="urlInput" type="text" required placeholder="https://example.com" aria-label="分析するURL" />
+        <button class="btn btn-primary" type="submit" id="submitBtn">解析する</button>
+      </form>
+      <div class="status-bar" id="statusBar"></div>
+    </section>
+
+    <section class="panel" id="resultPanel" aria-label="解析結果" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="overview">概要・技術</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="meta">メタ・OGP</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="security">セキュリティ</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="schema">構造化データ</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="source">HTMLソース</button>
+      </div>
+
+      <div class="tab-body" id="tab-overview"></div>
+      <div class="tab-body" id="tab-meta" hidden></div>
+      <div class="tab-body" id="tab-security" hidden></div>
+      <div class="tab-body" id="tab-schema" hidden></div>
+      <div class="tab-body" id="tab-source" hidden>
+        <div class="toolbar">
+          <span id="sourceInfo" style="color: var(--muted); font-size: 0.9rem;"></span>
+          <button class="btn" id="copyBtn" type="button">HTMLをコピー</button>
+        </div>
+        <pre id="sourceCode"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    const langBtn = document.getElementById("langBtn");
+    const form = document.getElementById("analyzeForm");
+    const urlInput = document.getElementById("urlInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBar = document.getElementById("statusBar");
+    const resultPanel = document.getElementById("resultPanel");
+    const sourceCode = document.getElementById("sourceCode");
+    const sourceInfo = document.getElementById("sourceInfo");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let currentHtml = "";
+    let isEn = false;
+
+    themeBtn.addEventListener("click", () => {
+      const next = htmlEl.dataset.theme === "dark" ? "light" : "dark";
+      htmlEl.dataset.theme = next;
+      themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+    });
+
+    langBtn.addEventListener("click", () => {
+      isEn = !isEn;
+      langBtn.textContent = isEn ? "EN" : "JA";
+      document.getElementById("pillText").textContent = isEn
+        ? "Free online tool · No install required"
+        : "無料オンラインツール・インストール不要";
+      document.getElementById("heroTitle").innerHTML = isEn
+        ? "View <span>Source</span> &amp; Analyze Any Website"
+        : "ソースコードを<span>表示</span>して任意のウェブサイトを分析";
+      document.getElementById("heroLead").textContent = isEn
+        ? "Fetch raw HTML instantly and inspect meta tags, Open Graph, structured data, security headers, and tech stack."
+        : "HTMLソースを即座に取得し、メタタグ・OGP・構造化データ・セキュリティヘッダー・使用技術をブラウザ上で分析します。";
+      submitBtn.textContent = isEn ? "Analyze" : "解析する";
+      copyBtn.textContent = isEn ? "Copy HTML" : "HTMLをコピー";
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        const target = tab.dataset.tab;
+        ["overview", "meta", "security", "schema", "source"].forEach((id) => {
+          document.getElementById(`tab-${id}`).hidden = id !== target;
+        });
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentHtml) return;
+      await navigator.clipboard.writeText(currentHtml);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = isEn ? "Copied!" : "コピーしました";
+      setTimeout(() => (copyBtn.textContent = prev), 1400);
+    });
+
+    function esc(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function detectTech(html) {
+      const rules = [
+        ["Next.js", /__NEXT_DATA__|_next\/static/i],
+        ["Nuxt.js", /__NUXT__|_nuxt\//i],
+        ["React", /react(-dom)?(\.production)?\.js|data-reactroot/i],
+        ["Vue.js", /__vue__|vue(\.runtime)?(\.global)?\.js/i],
+        ["Svelte / SvelteKit", /__sveltekit|svelte-/i],
+        ["Tailwind CSS", /tailwind(css)?/i],
+        ["Bootstrap", /bootstrap(\.min)?\.css/i],
+        ["WordPress", /wp-content\/|wp-includes\//i],
+        ["Shopify", /cdn\.shopify\.com|Shopify\.theme/i],
+        ["Google Tag Manager", /googletagmanager\.com\/gtm\.js/i],
+        ["Google Analytics 4", /googletagmanager\.com\/gtag\/js|gtag\(/i],
+        ["Cloudflare", /cloudflare|cf-ray|__cf_bm/i],
+        ["Vercel", /vercel\.app|x-vercel/i],
+        ["JSON-LD", /application\/ld\+json/i],
+        ["WebFont (Google Fonts)", /fonts\.googleapis\.com/i],
+      ];
+      return rules.filter(([, re]) => re.test(html)).map(([name]) => name);
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = urlInput.value.trim();
+      if (!raw) return;
+
+      statusBar.className = "status-bar";
+      statusBar.textContent = isEn ? "Fetching & analyzing..." : "取得・解析中...";
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/fetch?url=${encodeURIComponent(raw)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        currentHtml = data.html || "";
+        const doc = new DOMParser().parseFromString(currentHtml, "text/html");
+
+        const title = doc.querySelector("title")?.textContent?.trim() || "(なし)";
+        const lang = doc.documentElement.getAttribute("lang") || "(未指定)";
+        const desc = doc.querySelector('meta[name="description"]')?.content || "(なし)";
+        const canonical = doc.querySelector('link[rel="canonical"]')?.href || "(なし)";
+        const techs = detectTech(currentHtml);
+
+        document.getElementById("tab-overview").innerHTML = `
+          <div class="grid">
+            <div class="card"><small>URL</small><strong>${esc(data.url)}</strong></div>
+            <div class="card"><small>HTTP Status</small><strong>${esc(data.status)}</strong></div>
+            <div class="card"><small>Title</small><strong>${esc(title)}</strong></div>
+            <div class="card"><small>Lang / Size</small><strong>${esc(lang)} / ${(data.byteLength / 1024).toFixed(1)} KB</strong></div>
+          </div>
+          <div style="margin-top:16px;">
+            <small style="color:var(--muted);">検出された技術 (${techs.length})</small>
+            <div class="badges">
+              ${techs.length ? techs.map((t) => `<span class="badge ok">${esc(t)}</span>`).join("") : `<span class="badge">検出なし</span>`}
+            </div>
+          </div>
+        `;
+
+        const metas = [...doc.querySelectorAll("meta")].map((m) => ({
+          key: m.getAttribute("name") || m.getAttribute("property") || m.getAttribute("http-equiv") || (m.getAttribute("charset") ? "charset" : "meta"),
+          val: m.getAttribute("content") || m.getAttribute("charset") || ""
+        })).filter((m) => m.val);
+
+        document.getElementById("tab-meta").innerHTML = `
+          <p style="margin-top:0;color:var(--muted);"><strong>Description:</strong> ${esc(desc)}<br><strong>Canonical:</strong> ${esc(canonical)}</p>
+          <table>
+            <thead><tr><th>属性 / Name</th><th>値</th></tr></thead>
+            <tbody>
+              ${metas.length ? metas.map((m) => `<tr><th>${esc(m.key)}</th><td>${esc(m.val)}</td></tr>`).join("") : `<tr><td colspan="2">メタタグが見つかりませんでした</td></tr>`}
+            </tbody>
+          </table>
+        `;
+
+        const secEntries = Object.entries(data.securityHeaders || {});
+        document.getElementById("tab-security").innerHTML = `
+          <table>
+            <thead><tr><th>ヘッダー</th><th>状態 / 値</th></tr></thead>
+            <tbody>
+              ${secEntries.map(([k, v]) => `
+                <tr>
+                  <th>${esc(k)}</th>
+                  <td>${v ? `<span class="badge ok">設定あり</span> <span style="margin-left:6px;">${esc(v)}</span>` : `<span class="badge warn">未設定</span>`}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+
+        const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent.trim()).filter(Boolean);
+        document.getElementById("tab-schema").innerHTML = schemas.length
+          ? schemas.map((s) => `<pre style="margin-bottom:12px;">${esc(s)}</pre>`).join("")
+          : `<p style="color:var(--muted);">JSON-LD（構造化データ）は見つかりませんでした。</p>`;
+
+        sourceInfo.textContent = data.truncated
+          ? "※ 2MBを超えたため先頭2MBのみ表示しています"
+          : `サイズ: ${(data.byteLength / 1024).toFixed(1)} KB`;
+        sourceCode.textContent = currentHtml;
+
+        resultPanel.hidden = false;
+        statusBar.textContent = isEn ? "Done." : "解析完了。";
+      } catch (err) {
+        statusBar.className = "status-bar error";
+        statusBar.textContent = err.message || "エラーが発生しました。";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
