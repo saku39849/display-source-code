@@ -3,733 +3,322 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>saku Scrambler — 左:通常 / 右:難読化</title>
-  <meta name="description" content="左に通常HTML、右に難読化コードを並べるsaku製ツール。S9コミュニティ導線・履歴・テスト実行付き。" />
+  <title>saku HTML OBFUSCATOR — Red &amp; Blue Edition</title>
+  <meta name="description" content="sakuが作った赤×青デザインのブラウザ完結HTML/CSS/JS難読化・暗号化ツール。" />
   <style>
     :root {
-      --bg: #060812;
-      --panel: #0c1222;
-      --panel-2: #121a30;
+      --bg: #060711;
+      --surface: #0c1021;
+      --surface-2: #121830;
       --text: #f8fafc;
-      --muted: #9fb0cf;
-      --line: #233252;
-      --red: #ff3355;
-      --red-soft: rgba(255, 51, 85, 0.14);
-      --blue: #2d8cff;
-      --blue-soft: rgba(45, 140, 255, 0.16);
+      --muted: #a3b1cc;
+      --border: #253156;
+      --red: #ff2a4b;
+      --red-dark: #9e0b26;
+      --blue: #2589ff;
+      --blue-dark: #0f4499;
       --ok: #38bdf8;
-      --radius: 16px;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", monospace;
-      color: var(--text);
       background:
-        radial-gradient(720px 340px at 15% 0%, rgba(255, 51, 85, 0.22), transparent 70%),
-        radial-gradient(720px 340px at 85% 0%, rgba(45, 140, 255, 0.24), transparent 70%),
-        var(--bg);
+        radial-gradient(620px 340px at 22% -60px, rgba(255, 42, 75, 0.28), transparent 70%),
+        radial-gradient(640px 360px at 80% -40px, rgba(37, 137, 255, 0.30), transparent 72%),
+        linear-gradient(180deg, #070917 0%, var(--bg) 55%, #05060e 100%);
+      color: var(--text);
       line-height: 1.6;
-      padding-bottom: 76px;
+      display: flex;
+      flex-direction: column;
     }
 
-    .wrap {
-      max-width: 1240px;
+    .container {
+      width: 100%;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 28px 16px 40px;
+      flex: 1;
     }
 
-    .topbar {
-      display: flex;
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 14px 18px;
-      border-radius: var(--radius);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      margin-bottom: 14px;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #e2e8f0;
+      border: 1px solid rgba(37, 137, 255, 0.45);
+      background: linear-gradient(90deg, rgba(255, 42, 75, 0.18), rgba(37, 137, 255, 0.18));
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
-    .brand-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .mark-img {
-      width: 48px;
-      height: 48px;
+    .badge i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 18px rgba(255, 51, 85, 0.35), 0 0 18px rgba(45, 140, 255, 0.35);
-      transition: transform 0.15s ease;
-    }
-
-    .brand-link:hover .mark-img,
-    .comm-tap-icon:hover img {
-      transform: scale(1.06);
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red), 12px 0 0 var(--blue), 12px 0 10px var(--blue);
+      margin-right: 12px;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: clamp(1.6rem, 5.2vw, 2.4rem);
       font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.24;
+      background: linear-gradient(90deg, #ff3b5c 0%, #ff6b81 36%, #59a9ff 68%, #1d7bff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(37, 137, 255, 0.25));
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
       letter-spacing: 0.04em;
     }
 
-    .sub {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-run {
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 12px;
-      padding: 10px 20px;
-      font: inherit;
-      font-size: 0.88rem;
-      font-weight: 900;
-      color: #fff;
-      cursor: pointer;
-      background: linear-gradient(90deg, #b81434, var(--red) 48%, var(--blue));
-      box-shadow: 0 6px 22px rgba(45, 140, 255, 0.28);
-    }
-
-    .btn-run:hover { filter: brightness(1.1); }
-
-    .btn-ghost {
-      text-decoration: none;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover { border-color: var(--blue); color: #93c5fd; }
-
-    .options-bar {
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 11px 16px;
-      border-radius: 14px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      margin-bottom: 14px;
-      font-size: 0.8rem;
-    }
-
-    .opt-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .opt-group select {
-      font: inherit;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 5px 10px;
-    }
-
-    .opt-group label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    .media-strip {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 820px) {
-      .media-strip { grid-template-columns: 1fr; }
-    }
-
-    .media-card {
-      overflow: hidden;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      background: var(--panel);
-      min-height: 124px;
-      display: flex;
-      align-items: center;
-      padding: 14px 16px;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .media-card.tap-comm:hover { border-color: var(--blue); }
-
-    .media-thumb {
-      width: 88px;
-      height: 88px;
-      border-radius: 14px;
-      object-fit: cover;
-      border: 1px solid var(--line);
-      flex-shrink: 0;
-    }
-
-    .media-fallback {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 11px;
-      border: 1px dashed var(--line);
-      background: linear-gradient(90deg, var(--red-soft), var(--blue-soft));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .media-fallback strong { font-size: 0.9rem; display: block; }
-    .media-fallback span { font-size: 0.78rem; color: var(--muted); }
-
-    .split {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 16px;
-    }
-
-    @media (max-width: 780px) {
-      .split { grid-template-columns: 1fr; }
-    }
-
-    .pane {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
+      margin-bottom: 8px;
     }
 
-    .pane.left { border-top: 4px solid var(--red); }
-    .pane.right { border-top: 4px solid var(--blue); }
-
-    .pane-head {
-      display: flex;
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-red {
+      color: #ff4d6d;
+      text-shadow: 0 0 12px rgba(255, 42, 75, 0.35);
+    }
+
+    .title-blue {
+      color: #4da1ff;
+      text-shadow: 0 0 12px rgba(37, 137, 255, 0.35);
+    }
+
+    .btn-group {
+      display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .pane-title {
-      font-size: 0.9rem;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pane.left .pane-title { color: #ff6b84; }
-    .pane.right .pane-title { color: #6ab0ff; }
-
-    .tag {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      color: var(--muted);
-      background: var(--panel-2);
-    }
-
-    .tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-    button.mini, label.mini {
+    button {
       font: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      border-radius: 8px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    button.mini:hover:not(:disabled), label.mini:hover { border-color: var(--blue); }
-    button.mini.red:hover:not(:disabled) { border-color: var(--red); background: var(--red-soft); }
-    button.mini:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sub {
+      background: var(--surface-2);
+      color: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-sub:hover {
+      border-color: var(--blue);
+      background: rgba(37, 137, 255, 0.18);
+    }
+
+    .btn-sub.btn-red:hover {
+      border-color: var(--red);
+      background: rgba(255, 42, 75, 0.2);
+    }
+
+    .btn-sub:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, var(--red-dark) 0%, var(--red) 48%, var(--blue) 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 12px 34px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow:
+        -8px 4px 24px rgba(255, 42, 75, 0.35),
+        8px 4px 24px rgba(37, 137, 255, 0.38);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      box-shadow:
+        -10px 4px 28px rgba(255, 42, 75, 0.48),
+        10px 4px 28px rgba(37, 137, 255, 0.52);
+    }
+
+    .action-center {
+      text-align: center;
+      margin: 22px 0;
+    }
 
     textarea {
       width: 100%;
-      min-height: 340px;
+      min-height: 220px;
       resize: vertical;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: #060913;
-      color: var(--text);
-      padding: 13px;
+      background: var(--surface);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
       font-family: inherit;
-      font-size: 0.82rem;
-      line-height: 1.55;
+      font-size: 0.84rem;
+      line-height: 1.5;
       outline: none;
     }
 
-    .pane.left textarea:focus {
+    #inputHtml:focus {
       border-color: var(--red);
-      box-shadow: 0 0 0 2px rgba(255, 51, 85, 0.22);
+      box-shadow: 0 0 0 2px rgba(255, 42, 75, 0.28);
     }
 
-    .pane.right textarea:focus {
+    #outputHtml:focus {
       border-color: var(--blue);
-      box-shadow: 0 0 0 2px rgba(45, 140, 255, 0.25);
+      box-shadow: 0 0 0 2px rgba(37, 137, 255, 0.3);
     }
 
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--muted);
+    textarea::placeholder {
+      color: #6b7b99;
     }
 
     .status {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--line);
+      margin-top: 8px;
+      min-height: 1.4em;
       font-size: 0.82rem;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      text-align: right;
     }
 
-    .status.ok { color: var(--ok); border-color: rgba(56, 189, 248, 0.35); }
-    .status.err { color: #ff6b84; border-color: rgba(255, 51, 85, 0.35); }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--red); }
 
-    .history-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: var(--radius);
-      background: var(--panel);
-      border: 1px solid var(--line);
-    }
-
-    .history-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .history-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .history-chip {
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font: inherit;
-      font-size: 0.76rem;
-      cursor: pointer;
-    }
-
-    .history-chip:hover { border-color: var(--blue); }
-
-    .community {
-      margin-top: 24px;
-      border-radius: 20px;
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(500px 220px at 10% 0%, rgba(255, 51, 85, 0.22), transparent 70%),
-        radial-gradient(500px 220px at 90% 100%, rgba(45, 140, 255, 0.24), transparent 70%),
-        var(--panel);
-      padding: 24px 22px;
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
-      align-items: center;
-    }
-
-    @media (max-width: 820px) {
-      .community { grid-template-columns: 1fr; }
-    }
-
-    .comm-icon-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .comm-tap-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      display: block;
-      overflow: hidden;
-      border: 2px solid rgba(56, 189, 248, 0.65);
-      box-shadow: 0 8px 24px rgba(45, 140, 255, 0.35);
-      flex-shrink: 0;
-    }
-
-    .comm-tap-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.15s ease;
-    }
-
-    .comm-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      border: 1px solid rgba(45, 140, 255, 0.45);
-      color: #93c5fd;
-    }
-
-    .community h2 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 900; }
-    .community p { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
-
-    .perks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .perk {
-      font-size: 0.78rem;
-      padding: 5px 11px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-    }
-
-    .comm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .comm-btn {
-      text-decoration: none;
-      font-size: 0.86rem;
-      font-weight: 800;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-    }
-
-    .comm-btn.primary {
-      background: linear-gradient(90deg, var(--red), var(--blue));
-      border-color: transparent;
-      color: #fff;
-    }
-
-    .comm-preview {
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: #070b16;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .comm-preview a { display: block; border-radius: 10px; overflow: hidden; }
-    .comm-preview img {
-      width: 100%;
-      height: 176px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      display: block;
-    }
-
-    .comm-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .mobile-dock {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 30;
-      display: none;
-      gap: 8px;
-      padding: 10px 12px;
-      background: rgba(9, 13, 26, 0.92);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--line);
-    }
-
-    @media (max-width: 780px) {
-      .mobile-dock { display: flex; }
-    }
-
-    .mobile-dock button, .mobile-dock a {
-      flex: 1;
+    footer {
+      border-top: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(255, 42, 75, 0.08), rgba(37, 137, 255, 0.08));
+      padding: 16px;
       text-align: center;
-      text-decoration: none;
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 10px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
-      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
-    .mobile-dock .dock-run {
-      background: linear-gradient(90deg, var(--red), var(--blue));
-      border-color: transparent;
-      color: #fff;
+    footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      margin: 0 8px;
     }
+
+    footer a:hover { color: #ff6b81; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="topbar">
-      <a class="brand-link" href="#s9-community" title="タップしてS9コミュニティへ移動">
-        <img class="mark-img" src="assets/preview.png" alt="saku アイコン" onerror="this.style.background='linear-gradient(135deg,#ff3355,#2d8cff)';" />
-        <div>
-          <h1>saku Scrambler</h1>
-          <p class="sub">左：通常HTML（赤） ／ 右：難読化コード（青） · アイコンタップでS9へ</p>
-        </div>
-      </a>
-      <div class="top-actions">
-        <button class="btn-ghost" id="sampleBtn" type="button">サンプル読込</button>
-        <button class="btn-run" id="runBtn" type="button">右へ難読化 →</button>
-      </div>
+  <main class="container">
+    <header>
+      <div class="badge"><i></i>BUILT BY saku · RED &amp; BLUE</div>
+      <h1>saku HTML<br />OBFUSCATOR (AUTO)</h1>
+      <p class="subtitle">HTML / CSS / JS Deep Encrypter &amp; Packer</p>
     </header>
 
-    <section class="options-bar" aria-label="難読化オプション">
-      <div class="opt-group">
-        <label>
-          強度:
-          <select id="modeSelect">
-            <option value="single">Standard (1重)</option>
-            <option value="double">Double Pack (2重)</option>
-          </select>
-        </label>
-        <label>
-          <input type="checkbox" id="stripComments" checked />
-          HTMLコメント削除
-        </label>
+    <section aria-label="入力エリア">
+      <div class="section-head">
+        <label class="section-title title-red" for="inputHtml">Input HTML</label>
+        <button class="btn-sub btn-red" id="clearBtn" type="button">クリア</button>
       </div>
-      <a class="btn-ghost" href="#s9-community" style="padding:5px 12px;font-size:0.78rem;">S9コミュニティへ ↓</a>
+      <textarea
+        id="inputHtml"
+        spellcheck="false"
+        placeholder="難読化したいHTMLコードをここに貼り付けてください"
+      ></textarea>
     </section>
 
-    <section class="media-strip" aria-label="ツール画像エリア">
-      <a class="media-card tap-comm" href="#s9-community" title="タップしてS9コミュニティへ">
-        <img class="media-thumb" src="assets/preview.png" alt="saku ネオンアイコン" onerror="this.style.display='none';" />
-        <div class="media-fallback">
-          <div>
-            <strong>saku Scrambler · S9コミュニティ連携</strong>
-            <span>画像やアイコンをタップするとS9コミュニティへ移動できるよ</span>
-          </div>
-          <span class="tag">TAP → S9</span>
-        </div>
-      </a>
-      <div class="media-card">
-        <div class="media-fallback" style="width:100%;">
-          <div>
-            <strong>ショートカット</strong>
-            <span>ファイル読込・テスト実行・履歴復元に対応</span>
-          </div>
-          <span class="tag">v2.1</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="split" aria-label="左右比較エディタ">
-      <div class="pane left">
-        <div class="pane-head">
-          <div class="pane-title">左：通常HTML <span class="tag">INPUT</span></div>
-          <div class="tools">
-            <label class="mini" for="fileInput">読込</label>
-            <input id="fileInput" type="file" accept=".html,.htm,.txt" hidden />
-            <button class="mini red" id="clearBtn" type="button">クリア</button>
-          </div>
-        </div>
-        <textarea id="inputHtml" spellcheck="false" placeholder="ここに元のHTMLコードを貼り付け..."></textarea>
-        <div class="meta-row">
-          <span id="inStats">0 文字 / 0 行</span>
-          <span>UTF-8</span>
-        </div>
-      </div>
-
-      <div class="pane right">
-        <div class="pane-head">
-          <div class="pane-title">右：難読化コード <span class="tag">OUTPUT</span></div>
-          <div class="tools">
-            <button class="mini" id="testBtn" type="button" disabled>テスト実行</button>
-            <button class="mini" id="copyBtn" type="button" disabled>コピー</button>
-            <button class="mini" id="downloadBtn" type="button" disabled>保存</button>
-          </div>
-        </div>
-        <textarea id="outputHtml" readonly spellcheck="false" placeholder="ここに難読化後のコードが出る..."></textarea>
-        <div class="meta-row">
-          <span id="outStats">0 文字</span>
-          <span>Packed</span>
-        </div>
-      </div>
-    </section>
-
-    <div class="status" id="statusBar">
-      <span id="statusMsg">待機中</span>
-      <span id="sizeInfo"></span>
+    <div class="action-center">
+      <button class="btn-primary" id="runBtn" type="button">難読化を実行</button>
     </div>
 
-    <section class="history-box" aria-label="履歴">
-      <div class="history-head">
-        <span>直近の履歴（最大5件）</span>
-        <button class="mini red" id="clearHistoryBtn" type="button">履歴削除</button>
-      </div>
-      <div class="history-list" id="historyList"></div>
-    </section>
-
-    <section class="community" id="s9-community" aria-label="S9コミュニティ">
-      <div>
-        <div class="comm-icon-row">
-          <a class="comm-tap-icon" href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer" title="タップしてS9コミュニティ関連サイトへ">
-            <img src="assets/preview.png" alt="S9コミュニティ アイコン" />
-          </a>
-          <div>
-            <div class="comm-badge">COMMUNITY · TAP ICON TO JOIN</div>
-            <div style="font-size:0.78rem;color:var(--muted);">アイコンをタップすると外部リンクへ移動</div>
-          </div>
-        </div>
-        <h2>S9コミュニティ</h2>
-        <p>
-          自作ツール・HTML/JSの改造ネタ・Roblox系ユーティリティの共有や相談ができる場。
-          初めての人でもそのまま試せるテンプレや最新リンクをまとめてる。
-        </p>
-        <div class="perks">
-          <span class="perk">新作ツール先行共有</span>
-          <span class="perk">コピペで動くUI配布</span>
-          <span class="perk">バグ報告・改善相談</span>
-        </div>
-        <div class="comm-actions">
-          <a class="comm-btn primary" id="commJoinLink" href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer">s9-roblox-en を開く</a>
-          <a class="comm-btn" href="https://github.com/saku39849/display-source-code" target="_blank" rel="noopener noreferrer">GitHub を見る</a>
+    <section aria-label="出力エリア">
+      <div class="section-head">
+        <label class="section-title title-blue" for="outputHtml">Output HTML</label>
+        <div class="btn-group">
+          <button class="btn-sub" id="copyBtn" type="button" disabled>コピー</button>
+          <button class="btn-sub" id="downloadBtn" type="button" disabled>ダウンロード</button>
         </div>
       </div>
-
-      <div class="comm-preview">
-        <a href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer" title="タップしてS9コミュニティへ">
-          <img id="previewImg" src="assets/preview.png" alt="S9コミュニティ プレビュー画像" onerror="this.style.display='none';" />
-        </a>
-        <div class="comm-meta">
-          <span>Owner: saku</span>
-          <span>画像: assets/preview.png</span>
-        </div>
-      </div>
+      <textarea
+        id="outputHtml"
+        readonly
+        spellcheck="false"
+        placeholder="ここに難読化・暗号化されたコードが出力されます..."
+      ></textarea>
+      <div class="status" id="statusText"></div>
     </section>
   </main>
 
-  <nav class="mobile-dock" aria-label="モバイル操作バー">
-    <button class="dock-run" id="dockRunBtn" type="button">難読化</button>
-    <button id="dockCopyBtn" type="button">コピー</button>
-    <a href="#s9-community">S9</a>
-  </nav>
+  <footer>
+    <span>© saku</span>
+    <a href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer">s9-roblox-en</a>
+  </footer>
 
   <script>
-    const COMMUNITY_URL = "https://s9-roblox-en.vercel.app/"; // コミュニティ招待URLが決まったらここを変更
-    const HISTORY_KEY = "saku_scrambler_history_v1";
-
     const inputEl = document.getElementById("inputHtml");
     const outputEl = document.getElementById("outputHtml");
-    const modeSelect = document.getElementById("modeSelect");
-    const stripCommentsEl = document.getElementById("stripComments");
-    const runBtn = document.getElementById("runBtn");
-    const dockRunBtn = document.getElementById("dockRunBtn");
     const clearBtn = document.getElementById("clearBtn");
-    const sampleBtn = document.getElementById("sampleBtn");
-    const fileInput = document.getElementById("fileInput");
-    const testBtn = document.getElementById("testBtn");
+    const runBtn = document.getElementById("runBtn");
     const copyBtn = document.getElementById("copyBtn");
-    const dockCopyBtn = document.getElementById("dockCopyBtn");
     const downloadBtn = document.getElementById("downloadBtn");
-    const statusBar = document.getElementById("statusBar");
-    const statusMsg = document.getElementById("statusMsg");
-    const sizeInfo = document.getElementById("sizeInfo");
-    const inStats = document.getElementById("inStats");
-    const outStats = document.getElementById("outStats");
-    const historyList = document.getElementById("historyList");
-    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const statusText = document.getElementById("statusText");
 
-    document.getElementById("commJoinLink").href = COMMUNITY_URL;
-
-    function updateStats() {
-      const text = inputEl.value;
-      const lines = text ? text.split("\n").length : 0;
-      inStats.textContent = `${text.length} 文字 / ${lines} 行`;
-      outStats.textContent = `${outputEl.value.length} 文字`;
+    function setStatus(msg, type = "") {
+      statusText.className = "status" + (type ? ` ${type}` : "");
+      statusText.textContent = msg;
     }
 
-    function setStatus(msg, type = "", info = "") {
-      statusBar.className = "status" + (type ? ` ${type}` : "");
-      statusMsg.textContent = msg;
-      sizeInfo.textContent = info;
-    }
-
-    function setOutputReady(enabled) {
-      testBtn.disabled = !enabled;
-      copyBtn.disabled = !enabled;
-      downloadBtn.disabled = !enabled;
-    }
-
-    function packOnce(rawHtml) {
+    function obfuscateHtml(rawHtml) {
       const bytes = new TextEncoder().encode(rawHtml);
       const xorKey = Math.floor(Math.random() * 200) + 21;
       const shift = Math.floor(Math.random() * 40) + 17;
 
       let hex = "";
       for (let i = 0; i < bytes.length; i++) {
-        hex += (bytes[i] ^ xorKey).toString(16).padStart(2, "0");
+        const enc = (bytes[i] ^ xorKey).toString(16).padStart(2, "0");
+        hex += enc;
       }
 
       const loader =
@@ -753,130 +342,49 @@
       );
     }
 
-    function packHtml(rawHtml) {
-      let src = rawHtml;
-      if (stripCommentsEl.checked) {
-        src = src.replace(/<!--[\s\S]*?-->/g, "");
-      }
-      let out = packOnce(src);
-      if (modeSelect.value === "double") {
-        out = packOnce(out);
-      }
-      return out;
-    }
-
-    function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveHistory(raw) {
-      const items = loadHistory().filter((x) => x.code !== raw);
-      items.unshift({
-        time: new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }),
-        len: raw.length,
-        code: raw
-      });
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 5)));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const items = loadHistory();
-      if (!items.length) {
-        historyList.innerHTML = `<span style="color:var(--muted);font-size:0.78rem;">履歴はまだありません</span>`;
-        return;
-      }
-      historyList.innerHTML = "";
-      items.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "history-chip";
-        btn.textContent = `#${idx + 1} (${item.time} / ${item.len}文字)`;
-        btn.addEventListener("click", () => {
-          inputEl.value = item.code;
-          updateStats();
-          setStatus(`履歴 #${idx + 1} を復元しました。`, "ok");
-        });
-        historyList.appendChild(btn);
-      });
-    }
-
-    function runPack() {
+    runBtn.addEventListener("click", () => {
       const raw = inputEl.value;
       if (!raw.trim()) {
-        setStatus("左側にHTMLを入力してください。", "err");
+        setStatus("HTMLコードを入力してください。", "err");
         return;
       }
-      const packed = packHtml(raw);
-      outputEl.value = packed;
-      setOutputReady(true);
-      updateStats();
-      saveHistory(raw);
 
-      const inKb = (new TextEncoder().encode(raw).length / 1024).toFixed(2);
-      const outKb = (new TextEncoder().encode(packed).length / 1024).toFixed(2);
-      setStatus(`右側に難読化コードを出力しました（${modeSelect.value}）。`, "ok", `${inKb} KB → ${outKb} KB`);
-    }
-
-    async function copyOutput() {
-      if (!outputEl.value) {
-        setStatus("先に右へ難読化してください。", "err");
-        return;
-      }
       try {
-        await navigator.clipboard.writeText(outputEl.value);
-        setStatus("右側のコードをコピーしました。", "ok", sizeInfo.textContent);
-      } catch {
-        outputEl.select();
-        document.execCommand("copy");
-        setStatus("右側のコードをコピーしました。", "ok", sizeInfo.textContent);
+        const result = obfuscateHtml(raw);
+        outputEl.value = result;
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+
+        const inKb = (new TextEncoder().encode(raw).length / 1024).toFixed(2);
+        const outKb = (new TextEncoder().encode(result).length / 1024).toFixed(2);
+        setStatus(`完了: ${inKb} KB → ${outKb} KB`, "ok");
+      } catch (err) {
+        setStatus(`エラー: ${err.message}`, "err");
       }
-    }
-
-    runBtn.addEventListener("click", runPack);
-    dockRunBtn.addEventListener("click", runPack);
-    copyBtn.addEventListener("click", copyOutput);
-    dockCopyBtn.addEventListener("click", copyOutput);
-
-    sampleBtn.addEventListener("click", () => {
-      inputEl.value = `<!DOCTYPE html>\n<html lang="ja">\n<body>\n  <h1>Hello S9</h1>\n  <script>console.log("packed by saku");<\/script>\n</body>\n</html>`;
-      updateStats();
-      setStatus("サンプルHTMLを読み込みました。", "ok");
-    });
-
-    fileInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      inputEl.value = await file.text();
-      updateStats();
-      setStatus(`${file.name} を読み込みました。`, "ok");
-      fileInput.value = "";
     });
 
     clearBtn.addEventListener("click", () => {
       inputEl.value = "";
       outputEl.value = "";
-      setOutputReady(false);
-      updateStats();
-      setStatus("待機中");
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("");
       inputEl.focus();
     });
 
-    testBtn.addEventListener("click", () => {
+    copyBtn.addEventListener("click", async () => {
       if (!outputEl.value) return;
-      const win = window.open("", "_blank");
-      if (!win) {
-        setStatus("ポップアップがブロックされました。", "err");
-        return;
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "コピー済";
+        setStatus("クリップボードにコピーしました。", "ok");
+        setTimeout(() => { copyBtn.textContent = prev; }, 1200);
+      } catch {
+        outputEl.select();
+        document.execCommand("copy");
+        setStatus("クリップボードにコピーしました。", "ok");
       }
-      win.document.open();
-      win.document.write(outputEl.value);
-      win.document.close();
-      setStatus("別タブでテスト実行しました。", "ok");
     });
 
     downloadBtn.addEventListener("click", () => {
@@ -885,23 +393,13 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "saku-packed.html";
+      a.download = "obfuscated.html";
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setStatus("saku-packed.html を保存しました。", "ok", sizeInfo.textContent);
+      setStatus("obfuscated.html をダウンロードしました。", "ok");
     });
-
-    clearHistoryBtn.addEventListener("click", () => {
-      localStorage.removeItem(HISTORY_KEY);
-      renderHistory();
-      setStatus("履歴を削除しました。", "ok");
-    });
-
-    inputEl.addEventListener("input", updateStats);
-    updateStats();
-    renderHistory();
   </script>
 </body>
 </html>
