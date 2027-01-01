@@ -1,429 +1,564 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="dark">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>saku Source — Webソース＆SEOアナライザー</title>
-  <meta name="description" content="sakuが作った無料のソースコード表示・SEO・メタタグ・使用技術解析ツール。" />
+  <title>saku Scrambler — 左:通常 / 右:難読化</title>
+  <meta name="description" content="左に通常HTML、右に難読化コードを並べるsaku製ツール。S9コミュニティ案内付き。" />
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #eef2f6;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #dbe3ec;
-      --accent: #10b981;
-      --accent-2: #0ea5e9;
-      --danger: #ef4444;
-      --ok: #059669;
-      --warn: #d97706;
-      --code-bg: #090d16;
-      --code-fg: #e2e8f0;
-      --radius: 14px;
-    }
-    [data-theme="dark"] {
-      --bg: #070b14;
-      --surface: #0f1626;
-      --surface-2: #162036;
+      --bg: #060812;
+      --panel: #0c1222;
+      --panel-2: #121a30;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #22304a;
-      --accent: #34d399;
-      --accent-2: #38bdf8;
-      --danger: #f87171;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --code-bg: #05080f;
-      --code-fg: #e2e8f0;
+      --muted: #9fb0cf;
+      --line: #233252;
+      --red: #ff3355;
+      --red-soft: rgba(255, 51, 85, 0.14);
+      --blue: #2d8cff;
+      --blue-soft: rgba(45, 140, 255, 0.16);
+      --ok: #38bdf8;
+      --radius: 16px;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background:
-        radial-gradient(900px 420px at 50% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.65;
       min-height: 100vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", monospace;
+      color: var(--text);
+      background:
+        radial-gradient(720px 340px at 15% 0%, rgba(255, 51, 85, 0.22), transparent 70%),
+        radial-gradient(720px 340px at 85% 0%, rgba(45, 140, 255, 0.24), transparent 70%),
+        var(--bg);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, var(--red), var(--blue));
+      box-shadow: 0 0 22px rgba(45, 140, 255, 0.28);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .btn-run {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 10px 22px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #b81434, var(--red) 48%, var(--blue));
+      box-shadow: 0 6px 22px rgba(45, 140, 255, 0.28);
+    }
+
+    .btn-run:hover { filter: brightness(1.1); }
+
+    .media-strip {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .media-strip { grid-template-columns: 1fr; }
+    }
+
+    .media-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      padding: 16px 18px;
+      gap: 16px;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .media-fallback {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px dashed var(--line);
+      background: linear-gradient(90deg, var(--red-soft), var(--blue-soft));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .media-fallback strong { font-size: 0.92rem; display: block; }
+    .media-fallback span { font-size: 0.78rem; color: var(--muted); }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
       display: flex;
       flex-direction: column;
+      gap: 10px;
     }
-    a { color: inherit; }
-    .container { max-width: 980px; margin: 0 auto; padding: 0 18px; width: 100%; }
-    header {
-      position: sticky; top: 0; z-index: 10;
-      background: color-mix(in srgb, var(--surface) 84%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+
+    .pane.left { border-top: 4px solid var(--red); }
+    .pane.right { border-top: 4px solid var(--blue); }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; text-decoration: none; }
-    .logo {
-      width: 36px; height: 36px; border-radius: 10px;
-      display: grid; place-items: center; color: #052e16; font-weight: 900; font-size: 1rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+
+    .pane-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .brand small {
-      font-size: 0.72rem; font-weight: 700; color: var(--muted);
-      border: 1px solid var(--border); padding: 2px 7px; border-radius: 999px;
-    }
-    .controls { display: flex; align-items: center; gap: 8px; }
-    button, input { font: inherit; }
-    .btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 8px 13px; border-radius: 999px; cursor: pointer; font-weight: 600;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { border-color: var(--accent); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06211c; border-color: transparent; font-weight: 800;
-    }
-    main { flex: 1; }
-    .hero { padding: 52px 0 28px; text-align: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    h1 {
-      margin: 18px auto 12px; max-width: 19ch;
-      font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.15; letter-spacing: -0.025em;
-    }
-    h1 span {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .lead { max-width: 60ch; margin: 0 auto 24px; color: var(--muted); }
-    .form-box {
-      display: flex; gap: 10px; max-width: 720px; margin: 0 auto;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 8px; border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-    }
-    .form-box input {
-      flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
-      padding: 10px 12px; outline: none;
-    }
-    @media (max-width: 640px) { .form-box { flex-direction: column; } }
-    .quick-links {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
-      margin-top: 12px; font-size: 0.82rem; color: var(--muted);
-    }
-    .chip {
-      border: 1px dashed var(--border); background: transparent; color: var(--muted);
-      padding: 3px 10px; border-radius: 999px; cursor: pointer; font-size: 0.8rem;
-    }
-    .chip:hover { color: var(--text); border-color: var(--accent); }
-    .status-bar {
-      max-width: 720px; margin: 12px auto 0; font-size: 0.9rem; color: var(--muted);
-      min-height: 1.4em;
-    }
-    .status-bar.error { color: var(--danger); font-weight: 600; }
-    .panel {
-      margin: 24px 0 56px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
-    }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .tab {
-      border: 0; background: transparent; color: var(--muted);
-      padding: 14px 18px; cursor: pointer; font-weight: 700; white-space: nowrap;
-    }
-    .tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
-    .tab-body { padding: 18px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .card {
-      border: 1px solid var(--border); background: var(--surface-2);
-      border-radius: 12px; padding: 14px; word-break: break-word;
-    }
-    .card small { color: var(--muted); display: block; margin-bottom: 4px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
-      background: var(--surface-2); border: 1px solid var(--border);
-    }
-    .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
-    .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
-    pre {
-      margin: 0; padding: 16px; border-radius: 12px;
-      background: var(--code-bg); color: var(--code-fg);
-      overflow: auto; max-height: 520px; font-size: 0.82rem; line-height: 1.5;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border);
-      vertical-align: top; word-break: break-word;
-    }
-    th { color: var(--muted); width: 220px; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 0 28px;
+
+    .pane.left .pane-title { color: #ff6b84; }
+    .pane.right .pane-title { color: #6ab0ff; }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
       color: var(--muted);
+      background: var(--panel-2);
+    }
+
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    button.mini {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.mini:hover:not(:disabled) { border-color: var(--blue); }
+    button.mini.red:hover:not(:disabled) { border-color: var(--red); background: var(--red-soft); }
+    button.mini:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #060913;
+      color: var(--text);
+      padding: 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .pane.left textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(255, 51, 85, 0.22);
+    }
+
+    .pane.right textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(45, 140, 255, 0.25);
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status.ok { color: var(--ok); border-color: rgba(56, 189, 248, 0.35); }
+    .status.err { color: #ff6b84; border-color: rgba(255, 51, 85, 0.35); }
+
+    .community {
+      margin-top: 26px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(500px 220px at 10% 0%, rgba(255, 51, 85, 0.22), transparent 70%),
+        radial-gradient(500px 220px at 90% 100%, rgba(45, 140, 255, 0.24), transparent 70%),
+        var(--panel);
+      padding: 24px 22px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .community { grid-template-columns: 1fr; }
+    }
+
+    .comm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(45, 140, 255, 0.45);
+      color: #93c5fd;
+      margin-bottom: 10px;
+    }
+
+    .community h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .community p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .perk {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .comm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .comm-btn {
+      text-decoration: none;
       font-size: 0.86rem;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
     }
-    .footer-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px;
+
+    .comm-btn.primary {
+      background: linear-gradient(90deg, var(--red), var(--blue));
+      border-color: transparent;
+      color: #fff;
     }
-    .footer-links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .footer-links a { text-decoration: none; }
-    .footer-links a:hover { color: var(--accent); }
+
+    .comm-preview {
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #070b16;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comm-preview img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .comm-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a class="brand" href="/">
-        <span class="logo">S</span>
-        <span>saku Source</span>
-        <small>by saku</small>
-      </a>
-      <div class="controls">
-        <a class="btn" href="https://github.com/saku39849/display-source-code" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <button class="btn" id="langBtn" type="button">JA</button>
-        <button class="btn" id="themeBtn" type="button" aria-label="テーマ切替">☀️</button>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">S9</div>
+        <div>
+          <h1>saku Scrambler</h1>
+          <p class="sub">左：通常HTML（赤） ／ 右：難読化コード（青）</p>
+        </div>
       </div>
-    </div>
-  </header>
+      <button class="btn-run" id="runBtn" type="button">右へ難読化 →</button>
+    </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="pill"><span class="dot"></span><span id="pillText">Built by saku · インストール不要</span></div>
-      <h1 id="heroTitle">URLを入れるだけで<span>ソースと中身</span>を丸見えに</h1>
-      <p class="lead" id="heroLead">
-        HTMLソース・メタタグ/OGP・構造化データ・セキュリティヘッダー・使われている技術をサクッと解析する、saku自作のWebツール。
-      </p>
-      <form class="form-box" id="analyzeForm">
-        <input id="urlInput" type="text" required placeholder="https://example.com" aria-label="分析するURL" />
-        <button class="btn btn-primary" type="submit" id="submitBtn">解析する</button>
-      </form>
-      <div class="quick-links">
-        <span id="quickLabel">試す:</span>
-        <button type="button" class="chip" data-url="https://example.com">example.com</button>
-        <button type="button" class="chip" data-url="https://s9-roblox-en.vercel.app/">s9-roblox-en</button>
+    <section class="media-strip" aria-label="ツール画像エリア">
+      <div class="media-card">
+        <img id="bannerImg" src="assets/banner.png" alt="S9コミュニティ バナー" onerror="this.style.display='none'; document.getElementById('bannerFallback').style.display='flex';" />
+        <div class="media-fallback" id="bannerFallback" style="display:flex;">
+          <div>
+            <strong>バナー画像スロット（assets/banner.png）</strong>
+            <span>GitHubに assets/banner.png を追加すると自動でここに表示されるよ</span>
+          </div>
+          <span class="tag">READY</span>
+        </div>
       </div>
-      <div class="status-bar" id="statusBar"></div>
+      <div class="media-card">
+        <div class="media-fallback" style="width:100%;">
+          <div>
+            <strong>使い方</strong>
+            <span>左にHTMLを貼る → 右へ難読化 → コピーか保存</span>
+          </div>
+          <span class="tag">100% LOCAL</span>
+        </div>
+      </div>
     </section>
 
-    <section class="panel" id="resultPanel" aria-label="解析結果" hidden>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" aria-selected="true" data-tab="overview">概要・技術</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="meta">メタ・OGP</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="security">セキュリティ</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="schema">構造化データ</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="source">HTMLソース</button>
+    <section class="split" aria-label="左右比較エディタ">
+      <div class="pane left">
+        <div class="pane-head">
+          <div class="pane-title">左：通常HTML <span class="tag">INPUT</span></div>
+          <div class="tools">
+            <button class="mini red" id="clearBtn" type="button">クリア</button>
+          </div>
+        </div>
+        <textarea id="inputHtml" spellcheck="false" placeholder="ここに元のHTMLコードを貼り付け..."></textarea>
       </div>
 
-      <div class="tab-body" id="tab-overview"></div>
-      <div class="tab-body" id="tab-meta" hidden></div>
-      <div class="tab-body" id="tab-security" hidden></div>
-      <div class="tab-body" id="tab-schema" hidden></div>
-      <div class="tab-body" id="tab-source" hidden>
-        <div class="toolbar">
-          <span id="sourceInfo" style="color: var(--muted); font-size: 0.9rem;"></span>
-          <button class="btn" id="copyBtn" type="button">HTMLをコピー</button>
+      <div class="pane right">
+        <div class="pane-head">
+          <div class="pane-title">右：難読化コード <span class="tag">OUTPUT</span></div>
+          <div class="tools">
+            <button class="mini" id="copyBtn" type="button" disabled>コピー</button>
+            <button class="mini" id="downloadBtn" type="button" disabled>保存</button>
+          </div>
         </div>
-        <pre id="sourceCode"></pre>
+        <textarea id="outputHtml" readonly spellcheck="false" placeholder="ここに難読化後のコードが出る..."></textarea>
+      </div>
+    </section>
+
+    <div class="status" id="statusBar">
+      <span id="statusMsg">待機中</span>
+      <span id="sizeInfo"></span>
+    </div>
+
+    <section class="community" aria-label="S9コミュニティ">
+      <div>
+        <div class="comm-badge">COMMUNITY · JOIN S9</div>
+        <h2>S9コミュニティ</h2>
+        <p>
+          自作ツール・HTML/JSの改造ネタ・Roblox系ユーティリティの共有や相談ができる場。
+          初めての人でもそのまま試せるテンプレや最新リンクをまとめてる。
+        </p>
+        <div class="perks">
+          <span class="perk">新作ツール先行共有</span>
+          <span class="perk">コピペで動くUI配布</span>
+          <span class="perk">バグ報告・改善相談</span>
+        </div>
+        <div class="comm-actions">
+          <a class="comm-btn primary" href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer">s9-roblox-en を開く</a>
+          <a class="comm-btn" href="https://github.com/saku39849/display-source-code" target="_blank" rel="noopener noreferrer">GitHub を見る</a>
+        </div>
+      </div>
+
+      <div class="comm-preview">
+        <img id="previewImg" src="assets/preview.png" alt="S9コミュニティ プレビュー画像" onerror="this.style.display='none';" />
+        <div class="comm-meta">
+          <span>Owner: saku</span>
+          <span>画像: assets/preview.png</span>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
-      <div>© saku · <strong>saku Source</strong></div>
-      <div class="footer-links">
-        <a href="https://s9-roblox-en.vercel.app/" target="_blank" rel="noopener noreferrer">s9-roblox-en</a>
-        <a href="https://github.com/saku39849/display-source-code" target="_blank" rel="noopener noreferrer">Source (GitHub)</a>
-      </div>
-    </div>
-  </footer>
-
   <script>
-    const htmlEl = document.documentElement;
-    const themeBtn = document.getElementById("themeBtn");
-    const langBtn = document.getElementById("langBtn");
-    const form = document.getElementById("analyzeForm");
-    const urlInput = document.getElementById("urlInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusBar = document.getElementById("statusBar");
-    const resultPanel = document.getElementById("resultPanel");
-    const sourceCode = document.getElementById("sourceCode");
-    const sourceInfo = document.getElementById("sourceInfo");
+    const inputEl = document.getElementById("inputHtml");
+    const outputEl = document.getElementById("outputHtml");
+    const runBtn = document.getElementById("runBtn");
+    const clearBtn = document.getElementById("clearBtn");
     const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusBar = document.getElementById("statusBar");
+    const statusMsg = document.getElementById("statusMsg");
+    const sizeInfo = document.getElementById("sizeInfo");
 
-    let currentHtml = "";
-    let isEn = false;
+    function setStatus(msg, type = "", info = "") {
+      statusBar.className = "status" + (type ? ` ${type}` : "");
+      statusMsg.textContent = msg;
+      sizeInfo.textContent = info;
+    }
 
-    themeBtn.addEventListener("click", () => {
-      const next = htmlEl.dataset.theme === "dark" ? "light" : "dark";
-      htmlEl.dataset.theme = next;
-      themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+    function packHtml(rawHtml) {
+      const bytes = new TextEncoder().encode(rawHtml);
+      const xorKey = Math.floor(Math.random() * 200) + 21;
+      const shift = Math.floor(Math.random() * 40) + 17;
+
+      let hex = "";
+      for (let i = 0; i < bytes.length; i++) {
+        hex += (bytes[i] ^ xorKey).toString(16).padStart(2, "0");
+      }
+
+      const loader =
+        `var _b=new Uint8Array(_h.length/2);` +
+        `for(var _j=0;_j<_b.length;_j++)_b[_j]=parseInt(_h.substr(_j*2,2),16)^${xorKey};` +
+        `var _d=new TextDecoder().decode(_b);` +
+        `document.open();document.write(_d);document.close();`;
+
+      const arr = [];
+      for (let i = 0; i < loader.length; i++) {
+        arr.push(loader.charCodeAt(i) + shift);
+      }
+
+      return (
+        `<script>` +
+        `var _h='${hex}';` +
+        `var _a=[${arr.join(",")}],_s='';` +
+        `for(var _i=0;_i<_a.length;_i++)_s+=String.fromCharCode(_a[_i]-${shift});` +
+        `window['\\x65\\x76\\x61\\x6c'](_s);` +
+        `<\/script>`
+      );
+    }
+
+    runBtn.addEventListener("click", () => {
+      const raw = inputEl.value;
+      if (!raw.trim()) {
+        setStatus("左側にHTMLを入力してください。", "err");
+        return;
+      }
+      const packed = packHtml(raw);
+      outputEl.value = packed;
+      copyBtn.disabled = false;
+      downloadBtn.disabled = false;
+
+      const inKb = (new TextEncoder().encode(raw).length / 1024).toFixed(2);
+      const outKb = (new TextEncoder().encode(packed).length / 1024).toFixed(2);
+      setStatus("右側に難読化コードを出力しました。", "ok", `${inKb} KB → ${outKb} KB`);
     });
 
-    langBtn.addEventListener("click", () => {
-      isEn = !isEn;
-      langBtn.textContent = isEn ? "EN" : "JA";
-      document.getElementById("pillText").textContent = isEn
-        ? "Built by saku · No install required"
-        : "Built by saku · インストール不要";
-      document.getElementById("heroTitle").innerHTML = isEn
-        ? "Inspect any site's <span>source &amp; stack</span>"
-        : "URLを入れるだけで<span>ソースと中身</span>を丸見えに";
-      document.getElementById("heroLead").textContent = isEn
-        ? "A clean web tool by saku to inspect HTML source, meta/OG tags, JSON-LD, security headers, and tech stack."
-        : "HTMLソース・メタタグ/OGP・構造化データ・セキュリティヘッダー・使われている技術をサクッと解析する、saku自作のWebツール。";
-      document.getElementById("quickLabel").textContent = isEn ? "Try:" : "試す:";
-      submitBtn.textContent = isEn ? "Analyze" : "解析する";
-      copyBtn.textContent = isEn ? "Copy HTML" : "HTMLをコピー";
-    });
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        urlInput.value = chip.dataset.url;
-        form.requestSubmit();
-      });
-    });
-
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", "false"));
-        tab.setAttribute("aria-selected", "true");
-        const target = tab.dataset.tab;
-        ["overview", "meta", "security", "schema", "source"].forEach((id) => {
-          document.getElementById(`tab-${id}`).hidden = id !== target;
-        });
-      });
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      outputEl.value = "";
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("待機中");
+      inputEl.focus();
     });
 
     copyBtn.addEventListener("click", async () => {
-      if (!currentHtml) return;
-      await navigator.clipboard.writeText(currentHtml);
-      const prev = copyBtn.textContent;
-      copyBtn.textContent = isEn ? "Copied!" : "コピーしました";
-      setTimeout(() => (copyBtn.textContent = prev), 1400);
+      if (!outputEl.value) return;
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        setStatus("右側のコードをコピーしました。", "ok", sizeInfo.textContent);
+      } catch {
+        outputEl.select();
+        document.execCommand("copy");
+        setStatus("右側のコードをコピーしました。", "ok", sizeInfo.textContent);
+      }
     });
 
-    function esc(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function detectTech(html) {
-      const rules = [
-        ["Next.js", /__NEXT_DATA__|_next\/static/i],
-        ["Nuxt.js", /__NUXT__|_nuxt\//i],
-        ["React", /react(-dom)?(\.production)?\.js|data-reactroot/i],
-        ["Vue.js", /__vue__|vue(\.runtime)?(\.global)?\.js/i],
-        ["Svelte / SvelteKit", /__sveltekit|svelte-/i],
-        ["Tailwind CSS", /tailwind(css)?/i],
-        ["Bootstrap", /bootstrap(\.min)?\.css/i],
-        ["WordPress", /wp-content\/|wp-includes\//i],
-        ["Shopify", /cdn\.shopify\.com|Shopify\.theme/i],
-        ["Google Tag Manager", /googletagmanager\.com\/gtm\.js/i],
-        ["Google Analytics 4", /googletagmanager\.com\/gtag\/js|gtag\(/i],
-        ["Cloudflare", /cloudflare|cf-ray|__cf_bm/i],
-        ["Vercel", /vercel\.app|x-vercel/i],
-        ["JSON-LD", /application\/ld\+json/i],
-        ["WebFont (Google Fonts)", /fonts\.googleapis\.com/i],
-      ];
-      return rules.filter(([, re]) => re.test(html)).map(([name]) => name);
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const raw = urlInput.value.trim();
-      if (!raw) return;
-
-      statusBar.className = "status-bar";
-      statusBar.textContent = isEn ? "Fetching & analyzing..." : "取得・解析中...";
-      submitBtn.disabled = true;
-
-      try {
-        const res = await fetch(`/api/fetch?url=${encodeURIComponent(raw)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-
-        currentHtml = data.html || "";
-        const doc = new DOMParser().parseFromString(currentHtml, "text/html");
-
-        const title = doc.querySelector("title")?.textContent?.trim() || "(なし)";
-        const lang = doc.documentElement.getAttribute("lang") || "(未指定)";
-        const desc = doc.querySelector('meta[name="description"]')?.content || "(なし)";
-        const canonical = doc.querySelector('link[rel="canonical"]')?.href || "(なし)";
-        const techs = detectTech(currentHtml);
-
-        document.getElementById("tab-overview").innerHTML = `
-          <div class="grid">
-            <div class="card"><small>URL</small><strong>${esc(data.url)}</strong></div>
-            <div class="card"><small>HTTP Status</small><strong>${esc(data.status)}</strong></div>
-            <div class="card"><small>Title</small><strong>${esc(title)}</strong></div>
-            <div class="card"><small>Lang / Size</small><strong>${esc(lang)} / ${(data.byteLength / 1024).toFixed(1)} KB</strong></div>
-          </div>
-          <div style="margin-top:16px;">
-            <small style="color:var(--muted);">検出された技術 (${techs.length})</small>
-            <div class="badges">
-              ${techs.length ? techs.map((t) => `<span class="badge ok">${esc(t)}</span>`).join("") : `<span class="badge">検出なし</span>`}
-            </div>
-          </div>
-        `;
-
-        const metas = [...doc.querySelectorAll("meta")].map((m) => ({
-          key: m.getAttribute("name") || m.getAttribute("property") || m.getAttribute("http-equiv") || (m.getAttribute("charset") ? "charset" : "meta"),
-          val: m.getAttribute("content") || m.getAttribute("charset") || ""
-        })).filter((m) => m.val);
-
-        document.getElementById("tab-meta").innerHTML = `
-          <p style="margin-top:0;color:var(--muted);"><strong>Description:</strong> ${esc(desc)}<br><strong>Canonical:</strong> ${esc(canonical)}</p>
-          <table>
-            <thead><tr><th>属性 / Name</th><th>値</th></tr></thead>
-            <tbody>
-              ${metas.length ? metas.map((m) => `<tr><th>${esc(m.key)}</th><td>${esc(m.val)}</td></tr>`).join("") : `<tr><td colspan="2">メタタグが見つかりませんでした</td></tr>`}
-            </tbody>
-          </table>
-        `;
-
-        const secEntries = Object.entries(data.securityHeaders || {});
-        document.getElementById("tab-security").innerHTML = `
-          <table>
-            <thead><tr><th>ヘッダー</th><th>状態 / 値</th></tr></thead>
-            <tbody>
-              ${secEntries.map(([k, v]) => `
-                <tr>
-                  <th>${esc(k)}</th>
-                  <td>${v ? `<span class="badge ok">設定あり</span> <span style="margin-left:6px;">${esc(v)}</span>` : `<span class="badge warn">未設定</span>`}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-
-        const schemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent.trim()).filter(Boolean);
-        document.getElementById("tab-schema").innerHTML = schemas.length
-          ? schemas.map((s) => `<pre style="margin-bottom:12px;">${esc(s)}</pre>`).join("")
-          : `<p style="color:var(--muted);">JSON-LD（構造化データ）は見つかりませんでした。</p>`;
-
-        sourceInfo.textContent = data.truncated
-          ? "※ 2MBを超えたため先頭2MBのみ表示しています"
-          : `サイズ: ${(data.byteLength / 1024).toFixed(1)} KB`;
-        sourceCode.textContent = currentHtml;
-
-        resultPanel.hidden = false;
-        statusBar.textContent = isEn ? "Done." : "解析完了。";
-      } catch (err) {
-        statusBar.className = "status-bar error";
-        statusBar.textContent = err.message || "エラーが発生しました。";
-      } finally {
-        submitBtn.disabled = false;
-      }
+    downloadBtn.addEventListener("click", () => {
+      if (!outputEl.value) return;
+      const blob = new Blob([outputEl.value], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "saku-packed.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("saku-packed.html を保存しました。", "ok", sizeInfo.textContent);
     });
   </script>
 </body>
